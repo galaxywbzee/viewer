@@ -14,6 +14,7 @@
   input { box-sizing: border-box; width: 100%; padding: 9px 11px; border: 1px solid #777; background: #111; color: #fff; font: inherit; }
   button { margin-top: 12px; padding: 8px 20px; border: 0; background: #fff; color: #000; font: inherit; font-weight: 600; }
   #m { min-height: 4.5em; margin-top: 14px; }
+  .wait form > :not(#m) { display: none; }
 </style>
 </head>
 <body>
@@ -60,14 +61,14 @@ document.querySelector("form").addEventListener("submit", async (e) => {
   say("Opening …");
   try {
     const k = await keysOf(field.value);
-    if (!await fits(k)) { say("This code does not fit. Please check it and try again."); return; }
+    if (!await fits(k)) { document.body.className = ""; say("This code does not fit. Please check it and try again."); return; }
     await store("readwrite", (s) => s.put(k, BASE)); await enter();
-  } catch (err) { say("The page could not be opened. Please check the connection and try again."); }
+  } catch (err) { document.body.className = ""; say("The page could not be opened. Please check the connection and try again."); }
 });
 (async () => {
   const m = location.hash.match(/^#code=([\w-]+)(.*)$/);
   if (!window.isSecureContext || !navigator.serviceWorker || !crypto.subtle || !window.indexedDB) { say("This window cannot show the page. Please open the link in Safari, Chrome, Edge or Firefox itself, not inside another app and not in a private window."); return; }
-  if (m) { history.replaceState(null, "", location.pathname + (m[2] ? "#" + m[2] : "")); field.value = m[1]; document.querySelector("button").click(); return; }
+  if (m) { history.replaceState(null, "", location.pathname + (m[2] ? "#" + m[2] : "")); field.value = m[1]; document.body.className = "wait"; document.querySelector("form").requestSubmit(); return; }
   try {
     const k = await store("readonly", (s) => s.get(BASE));
     if (k && Date.now() - (sessionStorage.getItem("entered") || 0) > 8000) { if (await fits(k)) await enter(); else await store("readwrite", (s) => s.delete(BASE)); }
